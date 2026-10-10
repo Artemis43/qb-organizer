@@ -1764,21 +1764,16 @@ async def api_kg_get_concept(concept_id: str):
 async def api_kg_graph(
     subject: str = None,
     concept_type: str = None,
-    limit: int = 150,
+    limit: int = 5000,
 ):
     """Get graph data (nodes + edges) for visualization."""
-    if not subject:
-        # Default to first subject that has concepts
-        subjects = await database.fetch_all("textbooks")
-        subject_names = list({tb["subject"] for tb in subjects})
-        if not subject_names:
-            return {"nodes": [], "edges": [], "total_nodes": 0, "total_edges": 0}
-        subject = subject_names[0]
+    if subject == "":
+        subject = None
 
     graph = await get_graph_for_subject(
         subject=subject,
         concept_type=concept_type,
-        limit=min(limit, 1000),
+        limit=limit,
     )
     return graph
 
